@@ -1,0 +1,260 @@
+/* JOJO Checkout Layout V9 — opt-in, checkout visual design. Step 1 grouping retained.
+ * Requires JOJO Calendar V10. Does not move, clone or replace any form fields. */
+(function () {
+  'use strict';
+  const step1 = /^\/objednavka\/krok-1\/?$/i.test(location.pathname);
+  if (!/^\/(?:kosik|objednavka\/krok-[12])\/?$/i.test(location.pathname)) return;
+  try { if (sessionStorage.getItem('jojoCheckoutLayoutV9') !== '1') return; } catch (_) { return; }
+  if (!window.CSS || !CSS.supports('selector(:has(+ *))')) return;
+  const id = 'jojo-checkout-layout-v9';
+  if (document.getElementById(id) || document.getElementById(id + '-design')) return;
+  const style = document.createElement('style');
+  style.id = id;
+  style.textContent = `
+    /* Apply only if shipping and calendar are actual adjacent siblings.
+       If Shoptet changes its markup, retain the original layout. */
+    .co-delivery-method:has(#order-shipping-methods):has(+ #jojo-calendar-preview-v7),
+    .co-delivery-method:has(#order-shipping-methods) + #jojo-calendar-preview-v7 {
+      box-sizing:border-box!important;
+      width:100%!important; max-width:100%!important; min-width:0!important;
+      background:#fff!important; box-shadow:none!important;
+      border:1px solid #eadce4!important;
+      padding:24px!important;
+      font-family:Arial,Helvetica,sans-serif;
+    }
+    .co-delivery-method:has(#order-shipping-methods):has(+ #jojo-calendar-preview-v7) {
+      margin:0!important; border-bottom:0!important; border-radius:16px 16px 0 0!important;
+      padding-bottom:0!important;
+    }
+    .co-delivery-method:has(#order-shipping-methods) + #jojo-calendar-preview-v7 {
+      margin:0 0 24px!important; border-top:0!important; border-radius:0 0 16px 16px!important;
+      padding-top:20px!important;
+    }
+    .co-delivery-method:has(#order-shipping-methods):has(+ #jojo-calendar-preview-v7) > :is(h2,h3,h4) {
+      color:#4c1536; font-family:Arial,Helvetica,sans-serif;
+      font-size:clamp(20px,2.4vw,25px); font-weight:700; line-height:1.25;
+      margin-top:0;
+    }
+    .co-delivery-method:has(#order-shipping-methods) + #jojo-calendar-preview-v7 .jc-heading {
+      border-top:1px solid #eadce4; padding-top:20px;
+      font-size:clamp(20px,2.4vw,25px); line-height:1.25; font-weight:700;
+    }
+    .co-delivery-method:has(#order-shipping-methods):has(+ #jojo-calendar-preview-v7) #order-shipping-methods {
+      min-width:0; max-width:100%; margin-bottom:0;
+    }
+    @media(max-width:767px) {
+      .co-delivery-method:has(#order-shipping-methods):has(+ #jojo-calendar-preview-v7),
+      .co-delivery-method:has(#order-shipping-methods) + #jojo-calendar-preview-v7 {
+        padding:12px!important;
+      }
+      .co-delivery-method:has(#order-shipping-methods):has(+ #jojo-calendar-preview-v7) {
+        padding-bottom:0!important; border-radius:12px 12px 0 0!important;
+      }
+      .co-delivery-method:has(#order-shipping-methods) + #jojo-calendar-preview-v7 {
+        padding-top:12px!important; border-radius:0 0 12px 12px!important;
+        margin-bottom:16px!important;
+      }
+      .co-delivery-method:has(#order-shipping-methods) + #jojo-calendar-preview-v7 .jc-heading {
+        padding-top:12px; font-size:20px;
+      }
+    }
+
+    /* Keep the native DOM and selection order. Show the sequence visually. */
+    .co-delivery-method:has(#order-shipping-methods):has(+ #jojo-calendar-preview-v7) > :is(h2,h3,h4,.order-delivery)::before,
+    .co-delivery-method:has(#order-shipping-methods) + #jojo-calendar-preview-v7 .jc-heading::before {
+      display:inline-flex; align-items:center; justify-content:center; vertical-align:middle;
+      width:26px; height:26px; margin-right:9px; border-radius:50%;
+      background:#f3e8ee; color:#4c1536; font:700 14px/1 Arial,sans-serif;
+    }
+    .co-delivery-method:has(#order-shipping-methods):has(+ #jojo-calendar-preview-v7) > :is(h2,h3,h4,.order-delivery)::before {content:"1";}
+    .co-delivery-method:has(#order-shipping-methods) + #jojo-calendar-preview-v7 .jc-heading::before {content:"2";}
+    .co-delivery-method:has(#order-shipping-methods) + #jojo-calendar-preview-v7 {margin-top:-8px!important; padding-top:28px!important;}
+    /* Address field and its real button: a single aligned row, no absolute positioning. */
+    #jojo-krok1-widget div:has(> input[id^="jojo-w"][id$="-input"]):has(> button[id^="jojo-w"][id$="-btn"]) {
+      display:flex!important; align-items:stretch!important; gap:6px; min-width:0;
+    }
+    #jojo-krok1-widget input[id^="jojo-w"][id$="-input"] {
+      flex:1 1 0%!important; width:0!important; min-width:0!important; height:46px!important;
+      padding:10px 10px 10px 38px!important; margin:0!important; box-sizing:border-box!important;
+    }
+    #jojo-krok1-widget button[id^="jojo-w"][id$="-btn"] {
+      position:static!important; inset:auto!important; flex:0 0 auto!important; float:none!important;
+      display:flex!important; align-items:center!important; justify-content:center!important;
+      height:46px!important; min-height:46px!important; padding:0 14px!important; margin:0!important;
+      line-height:1.2!important; transform:none!important; box-sizing:border-box!important;
+    }
+    #jojo-krok1-widget div:has(> input[id^="jojo-w"][id$="-input"]) > span {
+      top:23px!important;
+    }
+    @media(max-width:767px) {
+      .co-delivery-method:has(#order-shipping-methods) + #jojo-calendar-preview-v7 {padding-top:20px!important;}
+      #jojo-krok1-widget {padding:12px!important;}
+      #jojo-krok1-widget div:has(> input[id^="jojo-w"][id$="-input"]):has(> button[id^="jojo-w"][id$="-btn"]) {flex-direction:column!important;}
+      #jojo-krok1-widget input[id^="jojo-w"][id$="-input"] {flex:none!important; width:100%!important; font-size:16px!important;}
+      #jojo-krok1-widget button[id^="jojo-w"][id$="-btn"] {width:100%!important;}
+    }
+    /* Only reorder a verified sibling group. No DOM moves: Mapy V30 owns it. */
+    #order-shipping-methods:has(> #shipping-29):has(> #shipping-4):has(> #jojo-krok1-widget) {
+      display:flex!important; flex-direction:column!important;
+    }
+    #order-shipping-methods:has(> #shipping-29):has(> #shipping-4) > #jojo-krok1-widget {
+      order:10!important; margin:4px 0 0!important;
+      border:1px solid #e5d7e0!important; border-radius:10px!important;
+    }
+    #order-shipping-methods:has(> #jojo-krok1-widget):has(> #shipping-4) > #shipping-29.jojo-courier-expanded {
+      border-radius:10px!important; margin-bottom:10px!important;
+    }
+    /* Before address verification Mapy uses a notice outside the native list. */
+    .co-delivery-method:has(> #jojo-kuryr-notice):has(> #jojo-krok1-widget):has(> #order-shipping-methods) {
+      display:flex!important; flex-direction:column!important;
+    }
+    .co-delivery-method:has(> #jojo-kuryr-notice):has(> #order-shipping-methods) > #jojo-krok1-widget {
+      order:10!important; margin:4px 0 0!important;
+      border:1px solid #e5d7e0!important; border-radius:10px!important;
+    }
+    .co-delivery-method:has(> #jojo-krok1-widget):has(> #order-shipping-methods) > #jojo-kuryr-notice.jojo-courier-expanded {
+      border-radius:10px!important; margin-bottom:10px!important;
+    }
+  `;
+  if (step1) document.head.appendChild(style);
+  // Change only the existing heading text, preserving its element and handlers.
+  function updateHeading() {
+    const box = document.querySelector('.co-delivery-method:has(#order-shipping-methods)');
+    if (!box) return;
+    const heading = box.querySelector(':scope > .order-delivery, :scope > h2, :scope > h3, :scope > h4');
+    if (!heading) return;
+    const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (/^\s*Zvolte způsob dopravy\s*$/.test(node.nodeValue)) {
+        node.nodeValue = node.nodeValue.replace('Zvolte způsob dopravy', 'Jak si přejete objednávku převzít?');
+        break;
+      }
+    }
+  }
+  if (step1) {
+    updateHeading();
+    new MutationObserver(updateHeading).observe(document.body, {childList:true, subtree:true});
+  }
+  const design = document.createElement('style');
+  design.id = 'jojo-checkout-layout-v9-design';
+  design.textContent = `
+    body.jojo-checkout-v9 { --j7-wine:#4c1536; --j7-line:#eadce4; --j7-soft:#f7eff4; --j7-ink:#282127; }
+    body.jojo-checkout-v9 :is(#content,.content-inner,.content-wrapper-in) { font-family:Arial,Helvetica,sans-serif; }
+    body.jojo-checkout-v9 :is(#content,.content-inner,.content-wrapper-in) :is(h1,h2,h3,h4,label,input,select,textarea,button,.btn) { font-family:Arial,Helvetica,sans-serif; }
+    body.jojo-checkout-v9 :is(.co-box,.cart-content,.cart-summary,.order-summary,.summary-wrapper,.cart-summary-inner,.recapitulation-wrapper,.co-summary) :is(h2,h3,h4) { color:var(--j7-wine); letter-spacing:-.02em; line-height:1.25; }
+    body.jojo-checkout-v9 :is(#orderFormButton,.cart-content .next-step .btn-conversion,.cart-content .btn-conversion,.next-step .btn-conversion) { border-radius:10px!important; font-weight:700; letter-spacing:0; }
+    body.jojo-checkout-v9 :is(#orderFormButton,.cart-content .btn-conversion,.next-step .btn-conversion):not(:disabled):not([aria-disabled=true]):not(.disabled) { background:var(--j7-wine)!important; border-color:var(--j7-wine)!important; color:white!important; }
+    body.jojo-checkout-v9 :is(#orderFormButton,.cart-content .btn-conversion,.next-step .btn-conversion):focus-visible { outline:3px solid #bc849f; outline-offset:3px; }
+    /* Radio appearance only; actual checked state remains native. */
+    body.jojo-checkout-v9 :is(#order-shipping-methods,#order-billing-methods,#order-payment-methods) input[type=radio] { accent-color:var(--j7-wine); }
+    body.jojo-checkout-v9 :is(.co-box,.cart-content) :is(input[type=text],input[type=email],input[type=tel],input[type=password],select,textarea) { border-radius:8px; }
+    body.jojo-checkout-v9 :is(.cart-summary,.order-summary,.summary-wrapper,.cart-summary-inner,.recapitulation-wrapper,.co-summary) { border-radius:12px; }
+    body.jojo-checkout-v9 :is(.cart-summary,.order-summary,.recapitulation-wrapper,.co-summary) { background-color:#faf7f9; }
+    body.jojo-checkout-v9-step1 .co-delivery-method:has(#order-shipping-methods):has(+ #jojo-calendar-preview-v7) { margin-top:12px!important; }
+    body.jojo-checkout-v9-step1 :is(.co-payment-method,.co-billing-method,.co-delivery-method):has(:is(#order-billing-methods,#order-payment-methods)):not(:has(#order-shipping-methods)) { box-sizing:border-box; border:1px solid var(--j7-line); border-radius:16px; padding:24px; background:white; margin-top:16px; }
+    body.jojo-checkout-v9-step1 :is(.co-payment-method,.co-billing-method,.co-delivery-method):has(:is(#order-billing-methods,#order-payment-methods)):not(:has(#order-shipping-methods)) > :is(h2,h3,h4,.order-payment,.order-billing) { color:var(--j7-wine); font-size:clamp(20px,2.4vw,25px); line-height:1.25; margin-top:0; }
+    body.jojo-checkout-v9-step1 :is(.co-payment-method,.co-billing-method,.co-delivery-method):has(:is(#order-billing-methods,#order-payment-methods)):not(:has(#order-shipping-methods)) > :is(h2,h3,h4,.order-payment,.order-billing)::before { content:"3"; display:inline-flex; align-items:center; justify-content:center; vertical-align:middle; width:26px; height:26px; margin-right:9px; border-radius:50%; background:#f3e8ee; color:var(--j7-wine); font:700 14px/1 Arial,sans-serif; }
+    @media(max-width:767px) {
+      body.jojo-checkout-v9-step1 :is(.co-payment-method,.co-billing-method,.co-delivery-method):has(:is(#order-billing-methods,#order-payment-methods)):not(:has(#order-shipping-methods)) { padding:12px; border-radius:12px; }
+      body.jojo-checkout-v9 :is(.co-box,.cart-content) :is(input[type=text],input[type=email],input[type=tel],input[type=password],select,textarea) { font-size:16px; }
+      body.jojo-checkout-v9 :is(#orderFormButton,.cart-content .btn-conversion,.next-step .btn-conversion) { min-height:48px; }
+    }
+
+    /* Paint the complete method row, not its text. Exclude address widget. */
+    body.jojo-checkout-v9-step1 :is(#order-shipping-methods,#order-billing-methods,#order-payment-methods) > :not(#jojo-krok1-widget):has(input[type=radio]) {
+      --jojo-row-bg:#f5f4f4; --jojo-row-line:#e8e3e6;
+      background:var(--jojo-row-bg)!important;
+      border-radius:10px!important;
+      box-shadow:inset 0 0 0 1px var(--jojo-row-line)!important;
+    }
+    body.jojo-checkout-v9-step1 :is(#order-shipping-methods,#order-billing-methods,#order-payment-methods) > :not(#jojo-krok1-widget):has(input[type=radio]:checked) {
+      --jojo-row-bg:#f5eaf0; --jojo-row-line:#d5b6c8;
+    }
+    body.jojo-checkout-v9-step1 :is(#order-shipping-methods,#order-billing-methods,#order-payment-methods) > :not(#jojo-krok1-widget):has(input[type=radio]) :is(.radio-wrapper,label,.shipping-billing-name,.shipping-billing-price,.shipping-billing-info,.radio-content) {
+      background-color:transparent!important; background-image:none!important;
+    }
+    body.jojo-checkout-v9-step1 :is(#order-shipping-methods,#order-billing-methods,#order-payment-methods) > :not(#jojo-krok1-widget):has(input[type=radio]) :is(.radio-wrapper,label) {
+      border-radius:10px!important;
+    }
+    body.jojo-checkout-v9-step1 :is(#order-shipping-methods,#order-billing-methods,#order-payment-methods) > :not(#jojo-krok1-widget):has(input[type=radio]:focus-visible) {
+      outline:2px solid #b98ba4; outline-offset:2px;
+    }
+    body.jojo-checkout-v9-step1 .co-delivery-method:has(#order-shipping-methods):has(+ #jojo-calendar-preview-v7) {margin-top:24px!important;}
+    body.jojo-checkout-v9 :is(.cart-summary,.order-summary,.summary-wrapper,.cart-summary-inner,.recapitulation-wrapper,.co-summary) {background-color:#faf7f9;}
+    body.jojo-checkout-v9 :is(.cart-summary,.order-summary,.summary-wrapper,.cart-summary-inner,.recapitulation-wrapper,.co-summary) :is(.price-final,.price-total,.price-with-vat) {color:#4c1536;}
+    @media(max-width:767px) {
+      body.jojo-checkout-v9-step1 .co-delivery-method:has(#order-shipping-methods):has(+ #jojo-calendar-preview-v7) {margin-top:12px!important;}
+    }
+    /* Shoptet uses span::before as a selection overlay. Keep native radio label::after. */
+    body.jojo-checkout-v9-step1 :is(#order-shipping-methods,#order-billing-methods) > .radio-wrapper.active span::before {
+      background-color:transparent!important;
+    }
+  `;
+  if (!document.getElementById(design.id)) document.head.appendChild(design);
+  document.body.classList.add('jojo-checkout-v9');
+  if (step1) document.body.classList.add('jojo-checkout-v9-step1');
+
+  // Step 2: visual enhancement only. No field moves, value changes or submit hooks.
+  if (/^\/objednavka\/krok-2\/?$/i.test(location.pathname)) {
+    document.body.classList.add('jojo-checkout-v9-step2');
+    const css = document.createElement('style');
+    css.id = 'jojo-checkout-v9-step2-css';
+    css.textContent = `
+      .jojo-checkout-v9-step2 #checkoutContent :is(.co-contact-information,.co-billing-address,.co-box-additional,.co-shipping-address,.stay-in-touch) {box-sizing:border-box; border:1px solid #eadce4; border-radius:16px; padding:24px; margin:0 0 20px; background:#fff; min-width:0;}
+      .jojo-checkout-v9-step2 #checkoutContent .co-billing-address > .box {padding:0; margin:0; background:transparent; border:0; box-shadow:none;}
+      .jojo-checkout-v9-step2 #checkoutContent :is(.co-contact-information,.co-billing-address,.co-shipping-address) h2 {font-size:clamp(20px,2.4vw,25px); margin:0 0 20px; color:#4c1536; font-weight:700;}
+      .jojo-checkout-v9-step2 #checkoutContent .form-group--inline {min-width:0; margin-bottom:14px;}
+      .jojo-checkout-v9-step2 #checkoutContent .form-group--inline > .form-control-wrapper {width:100%; max-width:none; min-width:0; float:none;}
+      .jojo-checkout-v9-step2 #checkoutContent .form-group--inline > label {width:auto; max-width:100%; float:none; text-align:left;}
+      .jojo-checkout-v9-step2 #checkoutContent .form-control-wrapper :is(input.form-control:not([type=hidden]),select.form-control,textarea.form-control) {box-sizing:border-box; width:100%; max-width:100%; min-width:0; border:1px solid #ded5db; border-radius:8px; background:#fff; color:#282127;}
+      .jojo-checkout-v9-step2 #checkoutContent .form-control-wrapper :is(input.form-control:not([type=hidden]),select.form-control) {min-height:44px;}
+      .jojo-checkout-v9-step2 #checkoutContent .form-control-wrapper :is(input,select,textarea):focus-visible {outline:2px solid #b98ba4; outline-offset:1px;}
+      .jojo-checkout-v9-step2 #checkoutContent .phone-combined-input {display:flex; align-items:center; gap:8px; width:100%; min-width:0;}
+      .jojo-checkout-v9-step2 #checkoutContent .phone-combined-input .js-phone-code {flex:0 0 auto; max-width:105px;}
+      .jojo-checkout-v9-step2 #checkoutContent .phone-combined-input #phone {flex:1 1 0; width:0; min-width:0;}
+      .jojo-checkout-v9-step2 #checkoutContent .mehub-bonus-checkout-container {border:1px solid #eadce4; border-radius:12px; padding:14px 18px; margin:0 0 20px; background:#faf6f8;}
+      .jojo-checkout-v9-step2 #checkoutContent .mehub-bonus-checkout-inner-container h4 {margin:0 0 10px; font-size:17px; line-height:1.3;}
+      .jojo-checkout-v9-step2 #checkoutContent .mehub-bonus-checkout-inner-container {margin:0; padding:0;}
+      .jojo-checkout-v9-step2 #checkoutContent .jojo-v9-field-grid {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 16px; align-items:start;}
+      .jojo-checkout-v9-step2 #checkoutContent .jojo-v9-field-grid > * {grid-column:1/-1; min-width:0;}
+      .jojo-checkout-v9-step2 #checkoutContent .jojo-v9-field-grid > .jojo-v9-half {grid-column:auto; width:auto; max-width:100%;}
+      /* Do not hide country/region containers: they also contain submitted hidden values. */
+      .jojo-checkout-v9-step2 #checkoutContent .form-group:has(> #billCountryIdInput) > .js-location--hidden,
+      .jojo-checkout-v9-step2 #checkoutContent .form-group:has(> #billRegionIdInput) > .js-location--hidden {display:none!important;}
+      .jojo-checkout-v9-step2 .jojo-v9-term-summary {padding:12px; margin:12px 0; border:1px solid #eadce4; border-radius:8px; background:#f8f2f5; color:#4c1536; font:600 14px/1.5 Arial,sans-serif;}
+      @media(max-width:767px) {
+        .jojo-checkout-v9-step2 #checkoutContent :is(.co-contact-information,.co-billing-address,.co-box-additional,.co-shipping-address,.stay-in-touch) {padding:14px; border-radius:12px; margin-bottom:14px;}
+        .jojo-checkout-v9-step2 #checkoutContent .jojo-v9-field-grid {grid-template-columns:minmax(0,1fr); gap:0;}
+        .jojo-checkout-v9-step2 #checkoutContent .jojo-v9-field-grid > .jojo-v9-half {grid-column:1/-1;}
+      }
+    `;
+    document.head.appendChild(css);
+    function decorateStep2() {
+      const root=document.getElementById('checkoutContent'); if(!root) return;
+      function pair(a,b) {
+        const x=root.querySelector('#'+a)?.closest('.form-group');
+        const y=root.querySelector('#'+b)?.closest('.form-group');
+        // Only pair existing adjacent siblings; never rearrange tab or DOM order.
+        if(!x||!y||x.parentElement!==y.parentElement||x.nextElementSibling!==y) return;
+        x.parentElement.classList.add('jojo-v9-field-grid');
+        x.classList.add('jojo-v9-half'); y.classList.add('jojo-v9-half');
+      }
+      pair('email','phone'); pair('billStreet','billHouseNumber'); pair('billCity','billDistrict');
+      // Read the calendar's existing session state without modifying it.
+      let t; try {t=JSON.parse(sessionStorage.getItem('jojoCalendarTermV7')||'null');} catch(_) {return;}
+      if(!t||!/^\d{4}-\d{2}-\d{2}$/.test(t.date)||! /^(?:0[89]|1[0-9]):00 - (?:09|1[0-9]|20):00$/.test(t.time)) return;
+      const d=new Date(t.date+'T00:00:00Z'); if(!Number.isFinite(d.getTime())||d.toISOString().slice(0,10)!==t.date) return;
+      const heading=[...document.querySelectorAll('h2,h3,h4')].find(h=>h.textContent.trim()==='Rekapitulace objednávky');
+      if(!heading||heading.closest('#checkoutContent')) return;
+      let info=heading.parentElement.querySelector(':scope > .jojo-v9-term-summary');
+      const label='Vybraný termín: '+new Intl.DateTimeFormat('cs-CZ',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(d)+' · '+t.time;
+      if(!info){info=document.createElement('div');info.className='jojo-v9-term-summary';heading.insertAdjacentElement('afterend',info);}
+      if(info.textContent!==label)info.textContent=label;
+    }
+    decorateStep2();
+    let pending=false;
+    new MutationObserver(()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;decorateStep2();});}).observe(document.body,{childList:true,subtree:true});
+  }
+  console.info('[JOJO Checkout Layout V9] Testovací CSS aktivní.');
+})();
